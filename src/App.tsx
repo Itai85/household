@@ -150,10 +150,13 @@ function AuthGate() {
       syncAiConfigFromCloud();
       resetProxyCache();
       isProxyAvailable().then(ok => setProxyAvailable(ok));
-    } else {
-      setProxyAvailable(false);
     }
   }, [isCloudMode, user]);
+
+  // Clear the proxy flag only once we know nobody is logged in (not while the session is still loading)
+  useEffect(() => {
+    if (!loading && !(isCloudMode && user)) setProxyAvailable(false);
+  }, [isCloudMode, user, loading]);
 
   if (loading) {
     return (

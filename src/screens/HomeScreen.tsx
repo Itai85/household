@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useApp } from '../store/AppContext';
-import { hasAiConfig, getNotificationPrefs, setNotificationPrefs } from '../platform/storage';
+import { hasAiConfig, getNotificationPrefs, setNotificationPrefs, AI_STATUS_EVENT } from '../platform/storage';
 import { money, humanise, annualAmount, effectiveMonthly, daysUntil, formatDate, effectiveEndDate, missingInfo, addMonths, today, USAGE_CATEGORIES, CATEGORY_GROUPS, type ServiceCategory, type Service } from '../types';
 
 interface Props {
@@ -67,6 +67,12 @@ function ServiceRow({ svc, onNavigate }: { svc: Service; onNavigate: Props['onNa
 
 export function HomeScreen({ onNavigate }: Props) {
   const { services, loading } = useApp();
+  const [, setAiTick] = useState(0);
+  useEffect(() => {
+    const refresh = () => setAiTick(n => n + 1);
+    window.addEventListener(AI_STATUS_EVENT, refresh);
+    return () => window.removeEventListener(AI_STATUS_EVENT, refresh);
+  }, []);
   const aiConfigured = hasAiConfig();
 
   if (loading) return <div className="loading"><div className="spinner" /></div>;

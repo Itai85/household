@@ -424,6 +424,9 @@ export function hasAiConfig(): boolean {
   return false;
 }
 
+/** Fired when AI availability changes, so screens that show AI status can re-render */
+export const AI_STATUS_EVENT = 'household-ai-status';
+
 /** Mark that server-side AI proxy is available */
 export function setProxyAvailable(available: boolean): void {
   try {
@@ -433,6 +436,7 @@ export function setProxyAvailable(available: boolean): void {
       localStorage.removeItem('household_ai_proxy');
     }
   } catch {}
+  window.dispatchEvent(new Event(AI_STATUS_EVENT));
 }
 
 /** Check if using server proxy (vs client-side API key) */
