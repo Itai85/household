@@ -73,7 +73,6 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
       { id: 'claude-haiku-5-5', label: 'Haiku 5.5', description: 'Fast & cheapest', tier: 'fast', pricing: { input: 0.10, output: 0.50 } },
       { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5', description: 'Smarter, for contracts & insurance', tier: 'smart', pricing: { input: 2.00, output: 10.00 } },
       { id: 'claude-haiku-4-5-20251001', label: 'Haiku 4.5 (older)', description: 'Previous fast model', tier: 'fast', pricing: { input: 1.00, output: 5.00 } },
-      { id: 'claude-sonnet-4-20250514', label: 'Sonnet 4 (older)', description: 'Previous smart model', tier: 'smart', pricing: { input: 3.00, output: 15.00 } },
     ],
   },
   openai: {
