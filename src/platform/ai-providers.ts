@@ -134,13 +134,21 @@ export function pickAutoModel(config: AiConfig, isComplex: boolean): string {
 
 // ─── Cost estimation ─────────────────────────────────────────
 
-export function estimateCost(providerId: ProviderId, modelId: string, inputTokens: number, outputTokens: number): number {
-  const provider = PROVIDERS[providerId];
-  if (!provider) return 0;
+/** Find a model in any provider's catalog. The server proxy reports the real model id but no provider. */
+export function findModel(modelId: string): { providerId: ProviderId; model: ModelOption } | null {
+  for (const p of Object.values(PROVIDERS)) {
+    const model = p.models.find(m => m.id === modelId);
+    if (model) return { providerId: p.id, model };
+  }
+  return null;
+}
 
-  const model = provider.models.find(m => m.id === modelId);
-  if (!model) return (inputTokens * 3 + outputTokens * 15) / 1_000_000; // fallback
-  return (inputTokens * model.pricing.input + outputTokens * model.pricing.output) / 1_000_000;
+export function estimateCost(providerId: ProviderId, modelId: string, inputTokens: number, outputTokens: number): number {
+  const found = findModel(modelId);
+  if (found) return (inputTokens * found.model.pricing.input + outputTokens * found.model.pricing.output) / 1_000_000;
+
+  if (!PROVIDERS[providerId]) return 0;
+  return (inputTokens * 3 + outputTokens * 15) / 1_000_000; // unknown model: assume mid-tier pricing
 }
 
 // ─── API adapters ────────────────────────────────────────────

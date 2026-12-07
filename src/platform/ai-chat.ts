@@ -260,7 +260,7 @@ export async function generateSuggestions(
 
     const inputTokens = response.inputTokens || estimateTokens(systemPrompt);
     const outputTokens = response.outputTokens || estimateTokens(response.content);
-    addTokenUsage(inputTokens, outputTokens, estimateCost(config.providerId, resolvedModel, inputTokens, outputTokens));
+    addTokenUsage(inputTokens, outputTokens, estimateCost(config.providerId, response.model || resolvedModel, inputTokens, outputTokens));
 
     let text = response.content.trim();
     const match = text.match(/\[[\s\S]*\]/);
@@ -377,7 +377,7 @@ export async function askQuestion(
 
   const inputTokens = response.inputTokens || estimateTokens(systemPrompt + userMessage);
   const outputTokens = response.outputTokens || estimateTokens(response.content);
-  const costUSD = estimateCost(config.providerId, resolvedModel, inputTokens, outputTokens);
+  const costUSD = estimateCost(config.providerId, response.model || resolvedModel, inputTokens, outputTokens);
   addTokenUsage(inputTokens, outputTokens, costUSD);
 
   // #9: Extract follow-up suggestions
@@ -470,7 +470,7 @@ Be precise — show your calculations.`;
 
   const inputTokens = response.inputTokens || estimateTokens(systemPrompt + userMessage);
   const outputTokens = response.outputTokens || estimateTokens(response.content);
-  const costUSD = estimateCost(config.providerId, resolvedModel, inputTokens, outputTokens);
+  const costUSD = estimateCost(config.providerId, response.model || resolvedModel, inputTokens, outputTokens);
   addTokenUsage(inputTokens, outputTokens, costUSD);
 
   return { analysis: response.content, costUSD };

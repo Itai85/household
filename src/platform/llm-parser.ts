@@ -12,7 +12,7 @@ import type { DocInsight, DocumentType, ServiceCategory } from '../types';
 import type { ParseResult } from './document-parser';
 import { preprocessText, estimateTokens } from './text-preprocessor';
 import { addTokenUsage } from './storage';
-import { callAi, pickAutoModel, estimateCost, PROVIDERS, type AiConfig, type ProviderId } from './ai-providers';
+import { callAi, pickAutoModel, estimateCost, findModel, PROVIDERS, type AiConfig, type ProviderId } from './ai-providers';
 
 /** The structured JSON schema we ask the AI to return */
 interface LlmParseResponse {
@@ -303,13 +303,15 @@ export async function llmParse(
     // ── Track token usage ──
     const inputTokens = response.inputTokens || estimatedInputTokens;
     const outputTokens = response.outputTokens || estimateTokens(response.content);
-    const estimatedCostUSD = estimateCost(config.providerId, resolvedModel, inputTokens, outputTokens);
+    // Through the server proxy resolvedModel is just 'fast'/'smart'; the response carries the real model id
+    const actualModel = response.model || resolvedModel;
+    const estimatedCostUSD = estimateCost(config.providerId, actualModel, inputTokens, outputTokens);
 
     const tokenUsage: TokenUsage = {
       inputTokens,
       outputTokens,
-      model: resolvedModel,
-      provider: config.providerId,
+      model: actualModel,
+      provider: findModel(actualModel)?.providerId ?? config.providerId,
       estimatedCostUSD,
     };
 
